@@ -88,15 +88,10 @@ public final class Main {
      * @param bookings список коректних записів
      * @return підсумок із кількістю, ночами, виторгом і найдовшим проживанням
      */
-    private static BookingSummary summarize(List<Booking> bookings) {
-        int totalNights = 0;
-        double totalRevenue = 0.0;
-        int longestStay = 0;
-        for (Booking booking : bookings) {
-            totalNights += booking.getNights();
-            totalRevenue += booking.stayCost();
-            longestStay = Math.max(longestStay, booking.getNights());
-        }
+        private static BookingSummary summarize(List<Booking> bookings) {
+        int totalNights = bookings.stream().mapToInt(Booking::getNights).sum();
+        double totalRevenue = bookings.stream().mapToDouble(Booking::stayCost).sum();
+        int longestStay = bookings.stream().mapToInt(Booking::getNights).max().orElse(0);
         return new BookingSummary(bookings.size(), totalNights, totalRevenue, longestStay);
     }
 }
