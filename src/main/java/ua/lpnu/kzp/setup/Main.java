@@ -10,8 +10,8 @@ import java.util.Locale;
 
 /**
  * Консольна програма для обробки записів про проживання в готелі.
- * Читає CSV-файл, створює об'єкти Booking, обчислює чотири показники
- * та виводить звіт у консоль і у файл.
+ * Читає CSV-файл, зберігає об'єкти Booking у сховищі, обчислює чотири показники,
+ * виводить звіт у консоль і у файл та експортує бронювання в CSV.
  */
 public final class Main {
 
@@ -32,7 +32,7 @@ public final class Main {
 
         for (int a = 0; a < args.length; a++) {
             if ("--help".equals(args[a])) {
-                System.out.printf("Використання: java -jar lab02.jar [--help] [--input <файл>] [--output <файл>]%n");
+                System.out.printf("Використання: java -jar lab05.jar [--help] [--input <файл>] [--output <файл>]%n");
                 return;
             } else if ("--input".equals(args[a]) && a + 1 < args.length) {
                 input = Path.of(args[a + 1]);
@@ -48,18 +48,19 @@ public final class Main {
 
         List<String> lines = Files.readAllLines(input, StandardCharsets.UTF_8);
 
-        List<Booking> bookings = new ArrayList<>();
+        Repository<Booking> repository = new Repository<>();
         List<String> errors = new ArrayList<>();
 
         for (int lineNumber = 1; lineNumber <= lines.size(); lineNumber++) {
             // Помилка одного рядка не зупиняє обробку решти; номер рядка додаємо тут.
             try {
-                bookings.add(Booking.fromCsv(lines.get(lineNumber - 1)));
+                repository.add(Booking.fromCsv(lines.get(lineNumber - 1)));
             } catch (IllegalArgumentException exception) {
                 errors.add("Рядок %d: %s".formatted(lineNumber, exception.getMessage()));
             }
         }
 
+        List<Booking> bookings = repository.all();
         BookingSummary summary = summarize(bookings);
 
         StringBuilder report = new StringBuilder();
@@ -80,6 +81,15 @@ public final class Main {
             Files.createDirectories(parent);
         }
         Files.writeString(output, reportText, StandardCharsets.UTF_8);
+
+        // Помилку експорту не поглинаємо: виводимо повідомлення разом із першопричиною.
+        try {
+            CsvExporter.write(Path.of("out", "bookings.csv"), Booking.class, bookings);
+        } catch (DataStorageException exception) {
+            System.err.printf("Помилка експорту: %s%n", exception.getMessage());
+            System.err.printf("Причина: %s%n", exception.getCause());
+            System.exit(1);
+        }
     }
 
     /**
@@ -88,7 +98,7 @@ public final class Main {
      * @param bookings список коректних записів
      * @return підсумок із кількістю, ночами, виторгом і найдовшим проживанням
      */
-        private static BookingSummary summarize(List<Booking> bookings) {
+    private static BookingSummary summarize(List<Booking> bookings) {
         int totalNights = bookings.stream().mapToInt(Booking::getNights).sum();
         double totalRevenue = bookings.stream().mapToDouble(Booking::stayCost).sum();
         int longestStay = bookings.stream().mapToInt(Booking::getNights).max().orElse(0);

@@ -5,10 +5,15 @@ import java.util.Objects;
 
 /** Спільний абстрактний тип запису про проживання в готелі. */
 public abstract class Booking {
+    @CsvColumn("номер")
     private final int room;
+    @CsvColumn("гість")
     private final String guest;
+    @CsvColumn("ночі")
     private final int nights;
+    @CsvColumn("тариф")
     private final double nightlyRate;
+    @CsvColumn("категорія")
     private final RoomKind kind;
 
     /**
