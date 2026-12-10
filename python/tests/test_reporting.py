@@ -2,32 +2,14 @@
 
 from datetime import date
 
-from kzp_lab06.analysis import make_summary
-from kzp_lab06.reporting import format_report, write_report
+from kzp_lab07 import StandardBooking, format_report, make_summary, write_report
 
-REFERENCE = date(2026, 12, 10)
-
-
-def _record(room: int, guest: str, check_in: str, check_out: str, rate: float) -> dict:
-    start = date.fromisoformat(check_in)
-    end = date.fromisoformat(check_out)
-    return {
-        "room": room,
-        "guest": guest,
-        "check_in": start,
-        "check_out": end,
-        "rate": rate,
-        "nights": (end - start).days,
-    }
+REF = date(2026, 12, 10)
 
 
-def test_format_report_is_deterministic() -> None:
-    """Порядок рядків звіту не залежить від порядку записів у вході."""
-    records = [
-        _record(310, "Коваль Ігор", "2026-12-10", "2026-12-11", 1500.0),
-        _record(101, "Іваненко Олег", "2026-12-08", "2026-12-12", 1200.0),
-    ]
-
+def test_format_report_deterministic() -> None:
+    a = StandardBooking(310, "Коваль Ігор", date(2026, 12, 10), date(2026, 12, 11), 1500.0)
+    b = StandardBooking(101, "Іваненко Олег", date(2026, 12, 8), date(2026, 12, 12), 1200.0)
     expected = (
         "Опорна дата: 2026-12-10\n"
         "Записів: 2\n"
@@ -40,13 +22,13 @@ def test_format_report_is_deterministic() -> None:
         "  1500.00: 1\n"
         "Унікальних гостей: 2\n"
         "Гості: Іваненко Олег; Коваль Ігор\n"
+        "Загальна вартість проживань: 6300.00\n"
     )
-    assert format_report(make_summary(records, REFERENCE)) == expected
-    assert format_report(make_summary(records[::-1], REFERENCE)) == expected
+    assert format_report(make_summary([a, b], REF)) == expected
+    assert format_report(make_summary([b, a], REF)) == expected
 
 
-def test_format_report_for_empty_input() -> None:
-    """Порожній вхід дає зрозумілий звіт без помилок."""
+def test_format_report_empty() -> None:
     expected = (
         "Опорна дата: 2026-12-10\n"
         "Записів: 0\n"
@@ -57,15 +39,12 @@ def test_format_report_for_empty_input() -> None:
         "Кількість за тарифом: немає\n"
         "Унікальних гостей: 0\n"
         "Гості: немає\n"
+        "Загальна вартість проживань: 0.00\n"
     )
-    assert format_report(make_summary([], REFERENCE)) == expected
+    assert format_report(make_summary([], REF)) == expected
 
 
-def test_write_report_uses_utf8_and_lf(tmp_path) -> None:
-    """Файл звіту має UTF-8, перенесення LF і створює відсутній каталог."""
+def test_write_report_utf8_lf(tmp_path) -> None:
     output = tmp_path / "reports" / "summary.txt"
-
-    write_report(output, "Готово\nДругий рядок\n")
-
-    assert output.read_bytes() == "Готово\nДругий рядок\n".encode()
-    assert output.read_text(encoding="utf-8") == "Готово\nДругий рядок\n"
+    write_report(output, "Готово\nДругий\n")
+    assert output.read_bytes() == "Готово\nДругий\n".encode()

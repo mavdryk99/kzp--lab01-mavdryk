@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from kzp_lab06.cli import main
+from kzp_lab07.cli import main
 
 DATA_FILE = Path(__file__).resolve().parents[1] / "data" / "input.csv"
 HEADER = "room,guest,check_in,check_out,rate\n"
@@ -24,6 +24,7 @@ EXPECTED_REPORT = (
     "Унікальних гостей: 6\n"
     "Гості: Іваненко Олег; Бойко, Андрій; Гринюк Олена; Коваль Ігор; Мельник Ірина; "
     "Петренко Марія\n"
+    "Загальна вартість проживань: 45652.75\n"
 )
 
 
