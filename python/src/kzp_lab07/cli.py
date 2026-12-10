@@ -5,10 +5,10 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from kzp_lab06.analysis import make_summary
-from kzp_lab06.errors import DataError
-from kzp_lab06.loader import load_records
-from kzp_lab06.reporting import format_report, write_report
+from kzp_lab07.analysis import make_summary
+from kzp_lab07.errors import DataError
+from kzp_lab07.loader import load_bookings
+from kzp_lab07.reporting import format_report, write_report
 
 DEFAULT_REFERENCE_DATE = "2026-12-10"
 
@@ -46,8 +46,8 @@ def main(argv: list[str] | None = None) -> int:
     """
     args = build_parser().parse_args(argv)
     try:
-        records = load_records(args.input)
-        report = format_report(make_summary(records, args.date))
+        bookings = load_bookings(args.input)
+        report = format_report(make_summary(bookings, args.date))
         write_report(args.output, report)
     except FileNotFoundError as error:
         print(f"Помилка: файл не знайдено: {error.filename}", file=sys.stderr)
